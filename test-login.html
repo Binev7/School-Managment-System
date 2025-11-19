@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Login - School Management System</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ccc; border-radius: 5px; }
+        .credentials { background-color: #f0f0f0; padding: 10px; margin: 10px 0; }
+        button { padding: 10px 20px; margin: 5px; background-color: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        .result { margin-top: 10px; padding: 10px; background-color: #e9ecef; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>School Management System - Login Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Credentials</h2>
+        
+        <div class="credentials">
+            <h3>Student Login</h3>
+            <p><strong>Username:</strong> Alex</p>
+            <p><strong>Password:</strong> 1234567890</p>
+            <button onclick="testLogin('Alex', '1234567890')">Test Student Login</button>
+        </div>
+        
+        <div class="credentials">
+            <h3>Teacher Login</h3>
+            <p><strong>Username:</strong> Ivan</p>
+            <p><strong>Password:</strong> Mathematics</p>
+            <button onclick="testLogin('Ivan', 'Mathematics')">Test Teacher Login</button>
+        </div>
+        
+        <div class="credentials">
+            <h3>Principal Login</h3>
+            <p><strong>Username:</strong> Maria</p>
+            <p><strong>Password:</strong> Petrova</p>
+            <button onclick="testLogin('Maria', 'Petrova')">Test Principal Login</button>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Manual Test</h2>
+        <p>You can also test manually by going to: <a href="http://localhost:8080" target="_blank">http://localhost:8080</a></p>
+    </div>
+    
+    <div id="result" class="result" style="display: none;"></div>
+
+    <script>
+        function testLogin(username, password) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = 'Testing login...';
+            
+            const formData = new FormData();
+            formData.append('username', username);
+            formData.append('password', password);
+            
+            fetch('http://localhost:8080/login', {
+                method: 'POST',
+                body: formData,
+                credentials: 'include'
+            })
+            .then(response => {
+                if (response.ok) {
+                    resultDiv.innerHTML = `✅ Login successful for ${username}! Redirecting...`;
+                    // Follow the redirect
+                    return fetch('http://localhost:8080/dashboard', {
+                        credentials: 'include'
+                    });
+                } else {
+                    resultDiv.innerHTML = `❌ Login failed for ${username}. Status: ${response.status}`;
+                }
+            })
+            .then(response => {
+                if (response && response.ok) {
+                    resultDiv.innerHTML += `<br>✅ Dashboard access successful!`;
+                }
+            })
+            .catch(error => {
+                resultDiv.innerHTML = `❌ Error: ${error.message}`;
+            });
+        }
+    </script>
+</body>
+</html>
+
+
